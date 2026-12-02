@@ -772,19 +772,21 @@ static void handle_command(void) {
             if(error) { reply[7]=error;break; }
             bool unchanged=udk_settings_equal(&next,&direction_settings);
             if(!unchanged || !direction_setting_saved) {
+                bool brightness_changed=next.led_brightness!=direction_settings.led_brightness;
                 direction_setting_saved=ub_store_save_configuration(&config,&next,true);
-                status_led_saved(direction_setting_saved);
-                if(!direction_setting_saved) { reply[7]=3;break; }
+                if(!direction_setting_saved) { status_led_saved(false);reply[7]=3;break; }
                 direction_settings=next;upr_set_direction_settings(&direction_settings);
+                status_led_set_brightness(direction_settings.led_brightness);
+                if(!brightness_changed)status_led_saved(true);
                 oled_work=status_oled_set_type(direction_settings.display_type);
                 // Cancel only generated directions; ordinary buttons and the
                 // pointer queue remain independent of this common-setting edit.
                 ub_direction_reset(&direction_pulse);ub_queue_clear_hold(&outgoing);
             }
         }
-        memcpy(payload,"UDSB",4);put32(payload+4,11);
+        memcpy(payload,"UDSE",4);put32(payload+4,14);
         put32(payload+8,direction_settings.threshold);put32(payload+12,direction_settings.hold_ms);
-        put32(payload+16,direction_settings.wait_ms);put32(payload+20,direction_setting_saved?1:0);
+        put32(payload+16,direction_settings.wait_ms);put32(payload+20,(direction_setting_saved?1u:0u)|((uint32_t)direction_settings.led_brightness<<1));
         memcpy(payload+24,direction_settings.targets,4);memcpy(payload+28,direction_settings.paddle_targets,4);put32(payload+32,udk_modes_pack(&direction_settings));put32(payload+36,direction_settings.host_mode);
         put32(payload+40,udk_inertia_pack(&direction_settings));put32(payload+44,direction_settings.inertia_interval_ms);put32(payload+48,direction_settings.display_type);
         put32(payload+52,UDISPLAY_SUPPORTED_MASK);break;
@@ -1124,6 +1126,7 @@ int __not_in_flash_func(main)(void) {
     bool config_valid=ub_store_load(0,&config,sizeof(config)) && configuration_valid(&config);
     if(!config_valid)egret_default_configuration(&config);
     direction_setting_saved=config_valid && ub_store_load_direction_settings(&direction_settings);
+    status_led_set_brightness(direction_settings.led_brightness);
     // Resolve old profile routing while its original common defaults are intact.
     // Commit the migrated bank before extending the single common-settings sector.
     upr_init(&direction_settings);

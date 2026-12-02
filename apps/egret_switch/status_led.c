@@ -17,7 +17,8 @@ static uint8_t wanted_level=DEFAULT_LEVEL,shown_level,consecutive_errors;
 static bool probe_found,pulse_active,manual_override,blink_on;
 static uint32_t identity,next_update,pulse_until,last_write,writes,last_on,last_off;
 static uint32_t blink_period,next_toggle;
-static uint32_t profile_rgb=1,shown_rgb;
+static uint32_t profile_rgb=1,shown_rgb,shown_source_rgb;
+static uint8_t brightness,shown_brightness;
 static uint32_t profile_next,profile_pulses,profile_finished;
 static uint8_t profile_number,profile_remaining;
 static bool profile_active,profile_on;
@@ -32,6 +33,26 @@ static void pulse(uint8_t color,uint8_t level,bool override,uint32_t now) {
     wanted_color=color;wanted_level=level;manual_override=override;pulse_active=true;
     pulse_until=now+1000000;
 }
+// Scale only when the desired LED output changes, after the send cache check.
+// Round each channel to the nearest byte; black remains off.
+// Separated 8-bit PWM targets give Low room below the established Medium.
+// Scale all channels together to retain hue, without a per-channel gamma LUT.
+static uint32_t adjusted_brightness(uint32_t rgb) {
+    uint32_t target=brightness==UDK_LED_LOW?32u:brightness==UDK_LED_MEDIUM?96u:255u;
+    uint32_t r=rgb>>16,g=(rgb>>8)&255u,b=rgb&255u;
+    uint32_t peak=r>g?r:g;if(b>peak)peak=b;
+    if(!peak || peak==target)return rgb;
+    r=(r*target+peak/2)/peak;g=(g*target+peak/2)/peak;b=(b*target+peak/2)/peak;
+    return (r<<16)|(g<<8)|b;
+}
+void status_led_set_brightness(uint8_t level) {
+    uint8_t next=level<=UDK_LED_LOW?level:UDK_LED_OFF;
+    if(brightness==next)return;
+    brightness=next;
+    // Show the actual operating color after a brightness edit. A one-second
+    // purple save pulse would make its return look like another level change.
+    if(!manual_override)pulse_active=false;
+}
 static void flush(uint32_t now) {
     if(led_sm<0)return;
     uint32_t rgb=0;
@@ -40,13 +61,17 @@ static void flush(uint32_t now) {
         rgb=profile_rgb;
     } else if(wanted_color!=OFF) {
         const uint8_t *color=palette[wanted_color];
-        rgb=(channel(color[0],wanted_level)<<16)|(channel(color[1],wanted_level)<<8)|
-            channel(color[2],wanted_level);
+        // Preserve the palette's hue before low-level integer rounding.
+        uint8_t level=brightness!=UDK_LED_OFF?8:wanted_level;
+        rgb=(channel(color[0],level)<<16)|(channel(color[1],level)<<8)|channel(color[2],level);
     }
     uint8_t level=(wanted_color==OFF || wanted_color==PROFILE)?0:wanted_level;
-    if(shown_color==wanted_color && shown_level==level && shown_rgb==rgb)return;
+    if(shown_color==wanted_color && shown_level==level && shown_source_rgb==rgb &&
+       shown_brightness==brightness)return;
     // 24 bits take 30 us. A 1 ms gap guarantees the reset/latch interval.
     if((uint32_t)(now-last_write)<1000 || pio_sm_is_tx_fifo_full(pio0,(uint)led_sm))return;
+    uint32_t source_rgb=rgb;
+    if(brightness!=UDK_LED_OFF)rgb=adjusted_brightness(rgb);
     // PIO shifts the upper 24 bits MSB first. Apply board order once here,
     // identically for custom RGB, status colors, and diagnostic colors.
 #if CONTROLLER_STATUS_LED_GRB
@@ -55,7 +80,8 @@ static void flush(uint32_t now) {
     uint32_t word=rgb<<8;
 #endif
     pio_sm_put(pio0,(uint)led_sm,word);
-    shown_color=wanted_color;shown_level=level;shown_rgb=rgb;
+    shown_color=wanted_color;shown_level=level;shown_rgb=rgb;shown_source_rgb=source_rgb;
+    shown_brightness=brightness;
     last_write=now;writes++;
     if(!rgb)last_off=now;else last_on=now;
 }

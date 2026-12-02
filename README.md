@@ -38,7 +38,9 @@ The reference-board case uses a clear PETG lid with a light-diffusing fin. See t
 
 ## Current version
 
-**Current version: v0.35.0 (firmware 0.35.0).** The application uses Japanese on Japanese Windows and English otherwise. This README is available in English and Japanese. Detailed documentation and reference screenshots use English; profile names remain as entered.
+**Current version: v0.36.0 (firmware 0.36.0).** The application uses Japanese on Japanese Windows and English otherwise. This README is available in English and Japanese. Detailed documentation and reference screenshots use English; profile names remain as entered.
+
+**0.36.0 — RGB LED brightness:** **Shared settings → Display** now offers **Adjust brightness for the OLED reference case** with **OFF / Low / Medium / High** for translucent PETG cases. Low scales nonzero colors to a largest channel of 32, Medium to 96, and High to 255. All three retain channel proportions and also apply to waiting/error flashes and save/profile-switch notifications. Black and blink off phases remain off; saved profile RGB values are unchanged. Changing the brightness level shows the normal operating color immediately, without the one-second purple save indication. The option defaults to OFF and is saved for all profiles. Update to the bundled firmware. See [OLED display and LED brightness](docs/oled-display.md).
 
 **0.35.0 — OLED input views:** **Profile name + transmitted input**, above Detail A in Shared settings, shows the profile name, up to two pressed buttons using the profile's selected button labels, and the active output stick's X/Y values. Names use brackets and fixed abbreviations of at most six characters. **Detail B** now shows raw controller inputs: VID/PID, 32 input button bits, and native X/Y and Rx/Ry values. Install the bundled firmware; existing profile and display selections are retained. See [display formats and limits](docs/oled-display.md).
 
@@ -212,13 +214,13 @@ Allocation figures for the current firmware, calculated from its binary and link
 
 | Resource | Used or reserved | Remaining |
 |---|---:|---:|
-| Flash, 2,097,152 bytes | Code/initial values 214,652; persistent storage 49,152 | 1,833,348 |
-| SRAM, 532,480 bytes | Static data 171,188; two stacks 8,192 | 353,100 |
+| Flash, 2,097,152 bytes | Code/initial values 214,060; persistent storage 49,152 | 1,833,940 |
+| SRAM, 532,480 bytes | Static data 171,412; two stacks 8,192 | 352,876 |
 | One bank copy, 16,384 bytes | Payload 14,676 + header 16 | 1,692 |
 | Saved measurement, 4,096 bytes | Payload 3,784 + header 16 | 296 |
-| Common settings, 4,096 bytes | Legacy header/payload 56 + alignment 8 + direction/mode/display records 196 | 3,836 |
+| Common settings, 4,096 bytes | Legacy header/payload 56 + alignment 8 + direction/mode/display/LED records 212 | 3,820 |
 
-Static SRAM consists of vector table 272, initialized data 46,528, and BSS 124,388 bytes. The minimum heap reservation of 2,048 bytes is included in remaining SRAM. These are allocation figures, not measured peak stack/heap values. Profile size is 896 bytes, bank payload 14,676 bytes, and UF2 429,568 bytes.
+Static SRAM consists of vector table 272, initialized data 46,744, and BSS 124,396 bytes. The minimum heap reservation of 2,048 bytes is included in remaining SRAM. These are allocation figures, not measured peak stack/heap values. Profile size is 896 bytes, bank payload 14,676 bytes, and UF2 428,544 bytes.
 
 ## Repository contents and license
 

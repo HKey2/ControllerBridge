@@ -3,6 +3,8 @@
 #include "controller_usb.h"
 // Core 0 only. No waits, DMA, timers, or IRQ handlers in the LED driver.
 void status_led_init(void);
+// Level is a stable UDK_LED_* ID from controller_direction.h.
+void status_led_set_brightness(uint8_t level);
 void status_led_event(const uc_event *event);
 void status_led_task(uint32_t now, bool profile_ready, bool output_ready, uint32_t profile_rgb);
 void status_led_saved(bool success);

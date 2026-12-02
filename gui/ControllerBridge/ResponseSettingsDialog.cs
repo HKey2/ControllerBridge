@@ -12,6 +12,8 @@ internal sealed partial class MouseUdlrSettingsDialog : Form
     private readonly TableLayoutPanel values;
     private bool saving;
     private readonly ComboBox displayType = new() { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
+    private readonly ComboBox ledBrightness = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 130, Anchor = AnchorStyles.Right, Margin = new(4, 8, 4, 4) };
+    private uint SelectedLedBrightness => ledBrightness.SelectedItem is LedBrightnessLevels.Choice choice ? choice.Id : original.LedBrightness;
     private uint SelectedDisplayType => displayType.SelectedItem is DisplayTypes.Choice choice ? choice.Id : original.DisplayType;
     private readonly DarkRadioButton hostS = new() { Text = "S", AutoSize = true },
         hostPro = new() { Text = "Pro", AutoSize = true },
@@ -26,8 +28,12 @@ internal sealed partial class MouseUdlrSettingsDialog : Form
     internal MouseUdlrSettingsDialog(MouseUdlrSettings current, Func<MouseUdlrSettings, MouseUdlrSettings, Task<MouseUdlrSettings>> persist, bool supportsRumble = false)
     {
         original = Result = current; this.persist = persist;
-        using IDisposable layout = Ui.Form(this, L.T("共通設定", "Shared settings"), new(680, 960));
+        using IDisposable layout = Ui.Form(this, L.T("共通設定", "Shared settings"), new(680, 1000));
+        // Do not remeasure partially built AutoSize tables through every ancestor.
+        List<Control> layoutContainers = [];
+        void HoldLayout(Control control) { control.SuspendLayout(); layoutContainers.Add(control); }
         TableLayoutPanel root = new() { Dock = DockStyle.Fill, Padding = new(16), ColumnCount = 1, RowCount = 3 };
+        HoldLayout(root);
         root.ColumnStyles.Add(new(SizeType.Percent, 100)); root.RowStyles.Add(new(SizeType.Percent, 100));
         root.RowStyles.Add(new(SizeType.AutoSize)); root.RowStyles.Add(new(SizeType.AutoSize));
         saveFile = Ui.Button(L.T("保存", "Save"), (_, _) => SaveFile());
@@ -35,12 +41,14 @@ internal sealed partial class MouseUdlrSettingsDialog : Form
         saveFile.AccessibleDescription = L.T("画面の共通設定をファイルに保存", "Save the displayed shared settings to a file");
         restoreFile.AccessibleDescription = L.T("ファイルから共通設定を編集画面に復帰", "Restore shared settings from a file into the editor");
         values = new() { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 1, RowCount = 5, Margin = Padding.Empty, Padding = Padding.Empty };
+        HoldLayout(values);
         values.ColumnStyles.Add(new(SizeType.Percent, 100));
         for (int i = 0; i < 5; i++) values.RowStyles.Add(new(SizeType.AutoSize));
         TableLayoutPanel Group(string title, int row)
         {
             RaisedTableLayoutPanel group = new() { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 ColumnCount = 3, RowCount = 0, Padding = new(12, 8, 12, 8), Margin = new(0, 0, 0, 10), AccessibleName = title };
+            HoldLayout(group);
             group.ColumnStyles.Add(new(SizeType.Percent, 100)); group.ColumnStyles.Add(new(SizeType.AutoSize)); group.ColumnStyles.Add(new(SizeType.Absolute, 80));
             Label heading = Ui.Label(title, 11, true); heading.Margin = new(4, 0, 4, 6);
             group.RowStyles.Add(new(SizeType.AutoSize)); group.Controls.Add(heading, 0, group.RowCount++); group.SetColumnSpan(heading, 3);
@@ -76,6 +84,7 @@ internal sealed partial class MouseUdlrSettingsDialog : Form
         Row(paddle, L.T("回転感度", "Rotation sensitivity"), rollingGain, "°/pt");
         TableLayoutPanel host = Group(L.T("出力モード", "Host mode"), 3);
         FlowLayoutPanel modes = new() { AutoSize = true, Dock = DockStyle.Fill, WrapContents = false, Margin = new(4, 2, 4, 6) };
+        HoldLayout(modes);
         foreach (RadioButton radio in new[] { hostS, hostAuto, hostX, hostPro, hostGc }) { radio.Margin = new(4, 4, 24, 4); modes.Controls.Add(radio); }
         hostPro.Enabled = supportsRumble; hostPro.AccessibleName = L.T("Pro：Switch Pro互換・振動対応", "Pro: Switch Pro compatible with rumble");
         hostPro.Checked = current.HostMode == 3; hostGc.Checked = current.HostMode == 4;
@@ -99,6 +108,14 @@ internal sealed partial class MouseUdlrSettingsDialog : Form
         displayType.Items.AddRange(DisplayTypes.Choices);
         displayType.SelectedItem = displayType.Items.Cast<DisplayTypes.Choice>().Single(item => item.Id == current.DisplayType);
         display.RowStyles.Add(new(SizeType.AutoSize)); display.Controls.Add(displayType, 0, display.RowCount++); display.SetColumnSpan(displayType, 3);
+        Label brightnessLabel = Ui.Label(L.T("OLED付リファレンスケース向けに輝度を調整", "Adjust brightness for the OLED reference case"));
+        brightnessLabel.Anchor = AnchorStyles.Left; brightnessLabel.Margin = new(4, 8, 4, 4);
+        ledBrightness.AccessibleName = brightnessLabel.Text;
+        ledBrightness.Items.AddRange(LedBrightnessLevels.Choices);
+        ledBrightness.SelectedItem = ledBrightness.Items.Cast<LedBrightnessLevels.Choice>().Single(item => item.Id == current.LedBrightness);
+        int brightnessRow = display.RowCount++;
+        display.RowStyles.Add(new(SizeType.AutoSize)); display.Controls.Add(brightnessLabel, 0, brightnessRow);
+        display.Controls.Add(ledBrightness, 1, brightnessRow); display.SetColumnSpan(ledBrightness, 2);
         threshold.Value = Math.Clamp(current.Threshold, 1u, 256u); hold.Value = Math.Clamp(current.HoldMs, 1u, 512u); wait.Value = Math.Clamp(current.WaitMs, 1u, 512u);
         holdThreshold.Value = current.TrackballHoldThreshold; inertiaThreshold.Value = current.InertiaThreshold; inertiaInterval.Value = current.InertiaIntervalMs;
         inertiaDecay.DecimalPlaces = 2; inertiaDecay.Increment = .01m; inertiaDecay.Value = current.InertiaDecayPercent / 100m;
@@ -111,6 +128,7 @@ internal sealed partial class MouseUdlrSettingsDialog : Form
         }
         root.Controls.Add(values, 0, 0); root.Controls.Add(status, 0, 1);
         TableLayoutPanel footer = new() { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 5, RowCount = 1, Margin = Padding.Empty };
+        HoldLayout(footer);
         footer.ColumnStyles.Add(new(SizeType.AutoSize)); footer.ColumnStyles.Add(new(SizeType.AutoSize));
         footer.ColumnStyles.Add(new(SizeType.Percent, 100));
         footer.ColumnStyles.Add(new(SizeType.AutoSize)); footer.ColumnStyles.Add(new(SizeType.AutoSize));
@@ -129,11 +147,21 @@ internal sealed partial class MouseUdlrSettingsDialog : Form
             control.TextChanged += (_, _) => UpdateSaveButton();
         }
         displayType.SelectedIndexChanged += (_, _) => UpdateSaveButton();
+        ledBrightness.SelectedIndexChanged += (_, _) => UpdateSaveButton();
         hostGc.CheckedChanged += (_, _) => UpdateSaveButton();
         hostPro.CheckedChanged += (_, _) => UpdateSaveButton();
         hostS.CheckedChanged += (_, _) => UpdateSaveButton(); hostX.CheckedChanged += (_, _) => UpdateSaveButton(); hostAuto.CheckedChanged += (_, _) => UpdateSaveButton();
         UpdateSaveButton();
         FormClosing += (_, e) => { if (saving) e.Cancel = true; }; Controls.Add(root); Ui.ThemeInputs(this);
+        // The form's final layout sees a complete themed tree, once.
+        for (int i = layoutContainers.Count - 1; i >= 0; i--) layoutContainers[i].ResumeLayout(false);
+    }
+    protected override void SetVisibleCore(bool value)
+    {
+        if (!value) { base.SetVisibleCore(false); return; }
+        // Creating native controls updates preferred sizes too. Keep those
+        // changes from repeatedly measuring every nested group while opening.
+        using (Ui.BatchLayout(this)) base.SetVisibleCore(true);
     }
     private MouseUdlrSettings ReadEditors()
     {
@@ -141,7 +169,7 @@ internal sealed partial class MouseUdlrSettingsDialog : Form
         return original with { Threshold = (uint)threshold.Value, HoldMs = (uint)hold.Value, WaitMs = (uint)wait.Value,
             Trackball = (original.Trackball & ~255u) | (uint)holdThreshold.Value, InertiaThreshold = (uint)inertiaThreshold.Value,
             InertiaDecayPercent = (uint)(inertiaDecay.Value * 100m), InertiaIntervalMs = (uint)inertiaInterval.Value,
-            Rolling = (original.Rolling & ~65535u) | (uint)(rollingGain.Value * 10m), DisplayType = SelectedDisplayType,
+            Rolling = (original.Rolling & ~65535u) | (uint)(rollingGain.Value * 10m), DisplayType = SelectedDisplayType, LedBrightness = SelectedLedBrightness,
             HostMode = hostGc.Checked ? 4u : hostPro.Checked ? 3u : hostAuto.Checked ? 2u : hostX.Checked ? 1u : 0u, Persisted = true };
     }
     private void SaveFile()
@@ -176,6 +204,7 @@ internal sealed partial class MouseUdlrSettingsDialog : Form
             hostS.Checked = loaded.HostMode == 0; hostX.Checked = loaded.HostMode == 1;
             hostAuto.Checked = loaded.HostMode == 2; hostPro.Checked = loaded.HostMode == 3; hostGc.Checked = loaded.HostMode == 4;
             displayType.SelectedItem = displayType.Items.Cast<DisplayTypes.Choice>().Single(item => item.Id == loaded.DisplayType);
+            ledBrightness.SelectedItem = ledBrightness.Items.Cast<LedBrightnessLevels.Choice>().Single(item => item.Id == loaded.LedBrightness);
             UpdateSaveButton();
             status.Text = L.T("共通設定を画面に復帰しました。「デバイスに保存」で反映します。", "Restored shared settings into the editor. Choose “Save to device” to apply them.");
             status.Visible = true;
@@ -184,7 +213,8 @@ internal sealed partial class MouseUdlrSettingsDialog : Form
     }
     private bool HasChanges()
     {
-        bool changed = (hostGc.Checked ? 4u : hostPro.Checked ? 3u : hostAuto.Checked ? 2u : hostX.Checked ? 1u : 0u) != original.HostMode || SelectedDisplayType != original.DisplayType;
+        bool changed = (hostGc.Checked ? 4u : hostPro.Checked ? 3u : hostAuto.Checked ? 2u : hostX.Checked ? 1u : 0u) != original.HostMode || SelectedDisplayType != original.DisplayType ||
+            SelectedLedBrightness != original.LedBrightness;
         for (int i = 0; i < editors.Length; i++)
         {
             NumericUpDown control = editors[i];

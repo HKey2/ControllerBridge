@@ -1,6 +1,6 @@
 # OLED status display
 
-Firmware 0.35.0 supports a 64×32 OLED on the Waveshare RP2350-USB-A with SDA on GP6 and SCL on GP7. Connect the display to 3.3 V and GND. The display uses I²C1 at address 0x3C or 0x3D. The supported panel uses SSD1306-compatible commands, column offset 32, 32 display rows, and A1/C8 orientation; panels with different geometry need different firmware settings.
+Firmware 0.36.0 supports a 64×32 OLED on the Waveshare RP2350-USB-A with SDA on GP6 and SCL on GP7. Connect the display to 3.3 V and GND. The display uses I²C1 at address 0x3C or 0x3D. The supported panel uses SSD1306-compatible commands, column offset 32, 32 display rows, and A1/C8 orientation; panels with different geometry need different firmware settings.
 
 The firmware checks the two display addresses only at startup. If neither responds, no display updates are attempted until the next restart. Connecting a display after startup therefore requires restarting the board.
 
@@ -10,9 +10,22 @@ The firmware checks the two display addresses only at startup. If neither respon
 
 Reference wiring: ① GND, ② 3V3, ③ GP6 / SDA, ④ GP7 / SCL.
 
+## LED brightness for the OLED reference case
+
+In **Shared settings → Display**, choose a level for **Adjust brightness for the OLED reference case** (**OLED付リファレンスケース向けに輝度を調整** in Japanese), then choose **Save to device**. This helps the RGB LED show through translucent PETG in the OLED reference case.
+
+- **OFF**: use the original LED RGB values without brightness correction. OFF disables correction; it does not turn the LED off.
+- **Low** (**輝度 弱**): scale each nonzero RGB color proportionally to a largest channel of 32. The PWM target is one third of Medium; perceived brightness does not decrease in the same proportion. Very small channel contributions can round to zero at low brightness.
+- **Medium** (**輝度 中**): scale each nonzero RGB color proportionally to a largest channel of 96. This is lower than the previous 128 setting. It uses the LED's 8-bit PWM range as a guide; it is not an optical calibration or a guarantee of a particular perceived brightness through the case.
+- **High** (**輝度 高**): scale each nonzero RGB color proportionally to a largest channel of 255, retaining the previous maximum-brightness behavior.
+
+For example, `(16, 8, 4)` becomes `(32, 16, 8)` at Low, `(96, 48, 24)` at Medium or `(255, 128, 64)` at High. All three levels apply to profile colors, waiting/error flashes, save notifications and profile-number flashes. Blink timing and off phases are unchanged; `(0, 0, 0)` stays off. Channel values are rounded to the nearest byte. Different hues can still appear to have different brightness. Saving a changed brightness level immediately shows the normal operating color, without the one-second purple save indication. Other saves retain the purple success indication, and save failures retain the red indication.
+
+The option defaults to OFF, applies to all profiles and is retained after restart. Saved profile RGB values are unchanged; choosing OFF restores their original brightness. The option also works with the OLED display type set to OFF. Shared-settings files include the level. The previous maximum-brightness ON setting is retained as High, including when restoring its backup files; older files without brightness settings use OFF. It controls the board's RGB LED, not the OLED panel's brightness.
+
 ## Display type
 
-Open **Shared settings → Display**, immediately below **Host mode**. Select a type and choose **Save to device**. The choice applies to every profile and is retained after restart. OFF is used when no valid display setting has been saved, including an upgrade from firmware without display settings. An existing saved display type is preserved during updates. Use the matching 0.35.0 configurator and its bundled firmware; an earlier build with the same number may require an update.
+Open **Shared settings → Display**, immediately below **Host mode**. Select a type and choose **Save to device**. The choice applies to every profile and is retained after restart. OFF is used when no valid display setting has been saved, including an upgrade from firmware without display settings. An existing saved display type is preserved during updates. Use the matching 0.36.0 configurator and its bundled firmware; an earlier build with the same number may require an update.
 
 | Type | Display |
 |---|---|

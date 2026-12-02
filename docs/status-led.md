@@ -1,6 +1,6 @@
 # Status LED
 
-The standard Waveshare RP2350-USB-A board has one WS2812B on GPIO16. The default maximum RGB component is 1/255. Normal ready operation uses the active profile color, initially steady dim blue (R=0, G=0, B=1); individual button presses do not change the color.
+The standard Waveshare RP2350-USB-A board has one WS2812B on GPIO16. With brightness correction OFF, the default maximum RGB component is 1/255. Normal ready operation uses the active profile color, initially steady dim blue (R=0, G=0, B=1); individual button presses do not change the color.
 
 | Display | Meaning |
 |---|---|
@@ -13,15 +13,15 @@ The standard Waveshare RP2350-USB-A board has one WS2812B on GPIO16. The default
 | Purple for about 1 second | Profile or settings save succeeded |
 | Short purple flashes, 1-16 | Selected profile's ordinal among matching profiles |
 
-The save indication takes priority for its one-second duration. Brief initialization states may finish between display updates. Repeated failures for the same device do not restart the red blink phase. In 0.20.21, successful configuration clears an earlier initialization fault to cyan; accepted input then selects the normal ready color. Waiting without input has no timeout and does not turn cyan into red. Green remains available for diagnostics but is not a normal operating state.
+The save indication takes priority for its one-second duration. A saved brightness-level change shows the normal operating color directly, without the purple success indication; a failed save still shows red. Brief initialization states may finish between display updates. Repeated failures for the same device do not restart the red blink phase. In 0.20.21, successful configuration clears an earlier initialization fault to cyan; accepted input then selects the normal ready color. Waiting without input has no timeout and does not turn cyan into red. Green remains available for diagnostics but is not a normal operating state.
 
 The numbered sequence starts with 250 ms off, then repeats 150 ms on and 200 ms off, with 350 ms off after its last pulse. BOOT monitoring pauses during that sequence. A valid controller shortcut may select another profile and restart the indication for the new number.
 
 ## Per-profile RGB
 
-**LED RGB settings** below **Delete profile** accepts R, G, and B independently from 0 through 255. With an RGB slider focused, Up/Right increases its value by 1 and Down/Left decreases it by 1, within that range. **Default dim blue** keeps the original brightness. **Custom RGB values** go directly to the WS2812B channel bytes, without the palette brightness limiter or RGB565 quantization. Custom black is a valid off setting. The preview is a screen swatch, not an optical brightness measurement.
+**LED RGB settings** below **Delete profile** accepts R, G, and B independently from 0 through 255. With an RGB slider focused, Up/Right increases its value by 1 and Down/Left decreases it by 1, within that range. **Default dim blue** keeps the original brightness. **Custom RGB values** go directly to the WS2812B channel bytes when **Shared settings → Display → Adjust brightness for the OLED reference case** is OFF. Low scales nonzero colors to a largest component of 32, Medium to 96, and High to 255. All three retain channel proportions and also adjust status and notification colors. See [LED brightness](oled-display.md#led-brightness-for-the-oled-reference-case). Custom black is a valid off setting. The preview is a screen swatch, not an optical brightness measurement.
 
-Editing affects a draft until **Save settings to device**. The active saved profile supplies the ready color. Duplicate, reorder, export/import, and backup/restore carry the color with that profile. Returning to the default clears the custom flag and color bytes. Waiting, initialization, unregistered-input, error, save, and profile-number indications remain at the original low brightness. The profile color returns after temporary indications finish.
+Editing affects a draft until **Save settings to device**. The active saved profile supplies the ready color. Duplicate, reorder, export/import, and backup/restore carry the color with that profile. Returning to the default clears the custom flag and color bytes. With brightness correction OFF, waiting, initialization, unregistered-input, error, save, and profile-number indications use their original low brightness. Low, Medium, and High apply the selected correction to these indications too. The profile color returns after temporary indications finish.
 
 ## RGB code entry and preview
 
