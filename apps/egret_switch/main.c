@@ -127,7 +127,7 @@ static bool next_event(uc_event *e) {
 }
 static void host_core(void) {
     // OLED installation and the USB-A resistor configuration are independent.
-    // Select speed from USB signals; enumeration still requires device replies.
+    // Try Full Speed first; USB signals authorize only the optional LS fallback.
     uc_host_options options={.dp_pin=12,.event=host_event,.sense_speed=true}; uc_host_run(&options);
 }
 static uint16_t get_feature(uint8_t *data,uint16_t capacity,void *context) {

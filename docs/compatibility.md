@@ -32,6 +32,10 @@ Unsupported scope includes USB hubs, Bluetooth, High Speed devices, Low Speed de
 
 Resource limits are four HID interfaces, eight IN endpoints, 64-byte input packets, 64 decoded scalar fields per HID interface (256 total), 1,024-byte configuration descriptors, and 2,048-byte HID report descriptors. Descriptors exceeding the byte-size bounds are rejected. A valid HID descriptor is read in full even when it declares more than 64 scalar input fields on an interface; later fields are not exposed for mapping or processed as input values. The controller's declaration does not establish that every advertised function exists on the physical device.
 
+## Standard Full Speed use
+
+The primary configuration is the standard RP2350-USB-A board with R13 fitted and a directly connected Full Speed controller. Resistor removal and a speed-selection setting are not required. Firmware 0.37.0 improves recognition after USB-A reconnection on this configuration. Update using the bundled configurator firmware; existing profiles and shared settings are retained.
+
 ## Low Speed and the unmodified board
 
 The retro freak standard controller (`1345:1030`) and retro-bit GENERATIONS bundled controller (`0079:0011`) use Low Speed HID input. Both support button and D-pad assignments through the dedicated Low Speed path. Register them with Add controller and save the profile before using mapped output. Their D-pads are reported as numeric X/Y axes and can be assigned to the four direction buttons; they do not require analog-stick output.
@@ -40,7 +44,7 @@ The standard board retains the fixed 1.5 kohm D+ pull-up R13 shown in the [manuf
 
 Firmware 0.32.0 adds USB Low Speed input support for boards with R13 removed, covering control and interrupt endpoints with packets up to 8 bytes. The active connection supports buttons and the D-pad only, including numeric-axis inputs assigned to direction buttons. Analog stick, gyro, rumble and mouse output are disabled for this connection without changing saved profiles. Rapid fire, toggle and button shift remain available. The dedicated input path accepts up to two interrupt-IN endpoints. Use the device's declared interval by leaving Input interval at zero, or choose an explicit override; the period used by a PC does not establish the device's default interval. Controller-specific HID compatibility still applies; USB hubs remain unsupported. Some controllers, including the retro freak standard controller, stop sending unchanged neutral reports until another operation. A low or zero received-report rate while idle does not by itself indicate disconnection. This is separate from the configured polling interval.
 
-The firmware selects Full Speed or Low Speed from the USB connection signals. Full Speed remains supported on boards with R13 fitted.
+Low Speed is an optional capability for compatible controllers on R13-removed boards. Connection starts by probing Full Speed. Only when that initial probe fails does the bridge check for stable Low Speed signals and try Low Speed. A controller must respond correctly before it is recognized. No speed setting is needed; successful Full Speed connections do not try the Low Speed path.
 
 ## Controller-specific behavior
 

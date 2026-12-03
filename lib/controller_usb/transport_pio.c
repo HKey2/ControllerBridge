@@ -164,23 +164,45 @@ void ut_wait_for_device(uint32_t ms) {
     PIO_USB_ROOT_PORT(0)->suspended = true;
     ut_delay_ms(ms);
 }
-bool ut_reset(void) {
+// Only used before a bus reset, with the bus suspended and endpoints closed.
+// A2 input leakage can hold a released line high on the unmodified board;
+// the packet-path reader's short drain may not clear it during attachment.
+static port_pin_status_t attachment_idle(root_port_t *root) {
+    port_pin_status_t idle=pio_usb_bus_get_line_state(root);
+#if defined(PICO_RP2350) && PICO_RP2350
+    if(idle==PORT_PIN_SE1) {
+        uint32_t chip=*((io_ro_32*)(SYSINFO_BASE+SYSINFO_CHIP_ID_OFFSET));
+        uint32_t revision=(chip&SYSINFO_CHIP_ID_REVISION_BITS)>>SYSINFO_CHIP_ID_REVISION_LSB;
+        if(revision<=2) {
+            hw_clear_bits(&pads_bank0_hw->io[root->pin_dp],PADS_BANK0_GPIO0_IE_BITS);
+            hw_clear_bits(&pads_bank0_hw->io[root->pin_dm],PADS_BANK0_GPIO0_IE_BITS);
+            busy_wait_us(100);
+            // The existing reader re-enables both inputs before sampling.
+            idle=pio_usb_bus_get_line_state(root);
+        }
+    }
+#endif
+    return idle;
+}
+bool ut_reset(bool low_speed_fallback) {
     ut_close_device(0);
     ut_close_device(1);
     memset(completed, 0, sizeof(completed));
     root_port_t *root = PIO_USB_ROOT_PORT(0);
     root->suspended=true;
-    if(sense_speed) {
-        // Sample idle before reset drives both lines low. Reject SE0/SE1 and
-        // an attachment that changes during this short settling interval.
-        port_pin_status_t idle=pio_usb_bus_get_line_state(root);
-        ut_delay_ms(2);
-        if((idle!=PORT_PIN_FS_IDLE && idle!=PORT_PIN_LS_IDLE) ||
-           idle!=pio_usb_bus_get_line_state(root)) {
+    if(low_speed_fallback) {
+        if(!sense_speed || attachment_idle(root)!=PORT_PIN_LS_IDLE) {
             root->connected=false;return false;
         }
-        root->is_fullspeed=idle==PORT_PIN_FS_IDLE;
-    } else root->is_fullspeed=true;
+        ut_delay_ms(2);
+        if(attachment_idle(root)!=PORT_PIN_LS_IDLE) {
+            root->connected=false;return false;
+        }
+    }
+    // The primary R13-fitted/Full Speed path must reach reset even if A2
+    // leakage leaves SE1 at idle. Driving SE0 also clears that leakage.
+    // Only descriptor replies, not these idle levels, establish a device.
+    root->is_fullspeed=!low_speed_fallback;
     root->connected=true;
     pio_usb_host_port_reset_start(0);
     ut_delay_ms(30);

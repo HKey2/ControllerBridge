@@ -31,13 +31,15 @@ internal sealed class SlotList : ListBox
         };
     }
     protected override void Dispose(bool disposing) { if (disposing) scrollTimer.Dispose(); base.Dispose(disposing); }
-    internal void EnsureVisible(int index)
+    internal void EnsureVisible(int index, bool alignToBottom = false)
     {
         if (index < 0 || index >= Items.Count || !IsHandleCreated || ClientSize.Height <= 0) return;
-        Rectangle row = GetItemRectangle(index);
-        if (row.Top < 0) TopIndex = index;
-        else if (row.Bottom > ClientSize.Height)
-            TopIndex = Math.Max(0, index - Math.Max(1, ClientSize.Height / ItemHeight) + 1);
+        // Native item rectangles can be empty for fully off-screen rows.
+        // This fixed-height list can determine visibility directly by index.
+        int visibleRows = Math.Max(1, ClientSize.Height / ItemHeight);
+        int top = TopIndex;
+        if (index < top || index - top >= visibleRows)
+            TopIndex = index < top && !alignToBottom ? index : Math.Max(0, index - visibleRows + 1);
     }
     protected override void OnMouseDown(MouseEventArgs e)
     {

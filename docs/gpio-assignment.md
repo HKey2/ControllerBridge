@@ -67,6 +67,6 @@ BOOT is not a normal GPIO input. `uc_bootsel_poll()` briefly releases QSPI CS an
 
 USB-A 5 V power comes from the board circuit. A GPIO-controlled power switch needs explicit initialization. Native USB VBUS detection is overridden; there is no VBUS-detect GPIO setting. Follow the target board's electrical design.
 
-USB input speed is selected from the connection signals, and device responses establish a usable connection. The original R13-fitted board retains Full Speed support. Removing R13 enables the Low Speed path for compatible HID button and D-pad input with packets up to 8 bytes. See [Low Speed hardware requirements](compatibility.md#low-speed-and-the-unmodified-board).
+The standard configuration uses Full Speed controllers with R13 fitted. Discovery first tries Full Speed and requires valid device responses. Low Speed is tried only after the initial Full Speed probe fails and the connection signals confirm Low Speed. Removing R13 enables the Low Speed path for compatible HID button and D-pad input with packets up to 8 bytes. See [Low Speed hardware requirements](compatibility.md#low-speed-and-the-unmodified-board).
 
 The final 48 KiB of Flash hold settings, measurements, and profiles. [`store.c`](../lib/controller_bridge/store.c) calculates addresses from `PICO_FLASH_SIZE_BYTES`. Changing capacity moves those addresses; use a GUI backup to transfer profiles to the new board. See the current [memory budget](../README.md#memory-budget).

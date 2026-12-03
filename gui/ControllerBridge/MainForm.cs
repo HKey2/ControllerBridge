@@ -329,15 +329,15 @@ internal sealed partial class MainForm : Form
         }
         e.DrawFocusRectangle();
     }
-    private void RefreshSlots()
+    private void RefreshSlots(bool alignSelectionToBottom = false)
     {
         loading = true; int top = slots.TopIndex; slots.BeginUpdate(); slots.Items.Clear();
         for (int i = 0; i < profiles.Length; i++) slots.Items.Add($"{i + 1:00} {ProfileSlots.Name(profiles, i)}");
-        slots.SelectedIndex = selected; if (top >= 0 && top < slots.Items.Count) slots.TopIndex = Math.Min(top, selected);
+        slots.SelectedIndex = selected; if (top >= 0 && top < slots.Items.Count) slots.TopIndex = top;
         slots.EndUpdate(); loading = false;
         // Restoring TopIndex above can undo the native selection scroll.
         // Move only when the selected row is outside the visible area.
-        slots.EnsureVisible(selected);
+        slots.EnsureVisible(selected, alignSelectionToBottom);
     }
     private bool SelectedButtonsOnly => caps is { LowSpeedInput: true } && profiles[selected].Matches(caps);
     private static string ButtonsOnlyNotice => L.T("Low Speed接続ではボタンと十字キーのみ出力します。保存済みのその他の設定は保持されます。",
@@ -880,7 +880,7 @@ internal sealed partial class MainForm : Form
         {
             DeviceProfile copy = profiles[selected].Clone(); copy.ProfileId = Guid.NewGuid();
             copy.Name = ProfileSlots.DuplicateName(profiles, copy.Name);
-            profiles[destination] = copy; selected = destination; MarkDirty(); RefreshSlots(); BindSelected();
+            profiles[destination] = copy; selected = destination; MarkDirty(); RefreshSlots(alignSelectionToBottom: true); BindSelected();
             SetText(saved, L.F("スロット {0} に複製しました。「設定をデバイスに保存」で反映されます。", "Copied to slot {0}. Choose “Save settings to device” to apply it.", destination + 1));
         }
         catch (Exception ex) { Ui.Error(this, ex); }

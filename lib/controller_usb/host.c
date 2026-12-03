@@ -574,20 +574,26 @@ static void __attribute__((noinline)) ps4_start(uint8_t iface) {
     status(UC_INPUT_INIT,0x40000u|((uint32_t)session.error<<8)|(uint32_t)last);
 }
 
+static bool probe_device(bool low_speed_fallback) {
+    if(!ut_reset(low_speed_fallback))return false;
+    low_speed=ut_low_speed();status(UC_INPUT_SPEED,low_speed?1u:2u);
+    ut_ep0(0,8);
+    if(!read_descriptor(0,0x80,0x0100,0,device_descriptor,8))return false;
+    uint8_t packet=device_descriptor[7];
+    return device_descriptor[0]==18 && device_descriptor[1]==1 &&
+        (low_speed?packet==8:(packet==8 || packet==16 || packet==32 || packet==64));
+}
 static bool enumerate(void) {
     ready = false;probe_missing=false;
     uint8_t ps4_interfaces[UC_MAX_INTERFACES];unsigned ps4_count=0;
     memset(&xbox_out,0,sizeof(xbox_out));memset(xbox_rx,0,sizeof(xbox_rx));
     status(UC_PROBING, ++stats.attempts);
-    if(!ut_reset()) { probe_missing=true;status(UC_PROBE_FAILED,0);return false; }
-    low_speed=ut_low_speed();status(UC_INPUT_SPEED,low_speed?1u:2u);
-    ut_ep0(0,8);
-    if (!read_descriptor(0,0x80,0x0100,0,device_descriptor,8)) {
-        probe_missing=true;status(UC_PROBE_FAILED,0); return false;
+    // A valid primary reply commits this enumeration to Full Speed.
+    // Low Speed is optional and tried only after the primary probe fails.
+    if(!probe_device(false) && !probe_device(true)) {
+        probe_missing=true;status(UC_PROBE_FAILED,0);return false;
     }
     uint8_t packet = device_descriptor[7];
-    if (device_descriptor[0] != 18 || device_descriptor[1] != 1 ||
-        (packet != 8 && packet != 16 && packet != 32 && packet != 64)) return false;
     ut_ep0(0,packet);
     if (!read_descriptor(0,0x80,0x0100,0,device_descriptor,18)) return false;
     uint16_t vid = le16(device_descriptor+8), pid = le16(device_descriptor+10);
