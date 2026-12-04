@@ -112,11 +112,11 @@ The repository and release ZIP include [samples/ControllerBridge-Config-Sample_v
 
 ### Individual profile files
 
-For occasional individual transfers, right-click a registered row and choose **Export**, or right-click an unused row and choose **Import**. The keyboard menu key and `Shift+F10` also open the selected row's menu. No additional buttons appear in the normal interface.
+For occasional individual transfers, right-click a registered row and choose **Export**, or right-click an unused row and choose **Import**. The keyboard menu key and `Shift+F10` also open the selected row's menu. The menu also offers **QR Export** on registered rows and **QR Import** on unused rows. QR Export previews an image with **Controller Bridge**, the app version, and the profile name; choose **Save PNG** or **Copy image** (**Ctrl+C**). Images are 680×680 pixels with exact 8×8-pixel QR modules. Text is sized from 90% of the space between the QR pixels and the top or bottom image edge, with an additional 4 pixels of padding above and below each label. Long names are reduced to fit the width. If a profile is too large for this image size, use JSON Export. QR Import accepts an image file or an image pasted with **Ctrl+V**; check the profile name and choose **Import**. QR images contain one profile and work offline. Common settings, switching shortcuts, slot order, and active selection are excluded. An unreadable, damaged, or unsupported profile QR is rejected without changing a draft. No additional buttons appear in the normal interface.
 
 Export includes current edits. Import creates an unsaved draft; **Save settings to device** persists it. Occupied slots cannot be overwritten this way. Duplicate names receive a number; missing IDs or IDs conflicting with another slot receive a new ID. Unique names and IDs remain unchanged. Canceling or rejecting a file preserves existing drafts.
 
-Individual files use `ControllerBridge.Profile`, JSON version 6. JSON v2/v3/v5 exports are accepted and converted with rumble off. Version-2/profile-v5 exports migrate with shift disabled; version-3/profile-v6 retains the first three modifiers. JSON v1/v4 remain unsupported. Individual files exclude slot order, shortcuts, and active selection, and cannot replace whole-slot backups.
+Individual files use `ControllerBridge.Profile`, JSON version 10. JSON v2/v3/v5/v6/v7/v8/v9 exports are accepted and converted. Exports from before rumble support are converted with rumble off. Version-2/profile-v5 exports migrate with shift disabled; version-3/profile-v6 retains the first three modifiers. JSON v1/v4 remain unsupported. Individual files exclude slot order, shortcuts, and active selection, and cannot replace whole-slot backups.
 
 ## Map inputs and calibrate axes
 
@@ -329,7 +329,7 @@ Virtual Cursor(Analog) converts trackball movement into a left or right analog s
 | Analog maximum | 100% | Output ceiling; 1–100%, greater than minimum. |
 | Curve | Linear | Shapes normalized pursuit speed before Speed and the minimum/maximum range. The rightmost graph is Low-speed preserve. |
 | Speed | 3.00 | Analog response to source movement; 0.01–50.00. |
-| Smoothing | 60% | Higher values give a gentler response; 1–100%. |
+| Smoothing | 60% | Higher values give a gentler response; 1–200%. |
 | Inertia | 100 ms | Upper bound after stop detection; 0–2550 ms, steps of 10 ms. Small moves finish sooner. |
 | Output stick | Left | Left or Right; may share a stick with Paddle using the active-source handoff described below. |
 
@@ -341,7 +341,7 @@ A clear opposite-direction cut discards the previous target and follows the new 
 
 Small movements accumulate even when one input is too small to produce a stick step. Unsent small movement remains available after an ordinary stop, including with short or zero inertia. A stop time of zero requests neutral at the next USB output opportunity. No-report stop detection and the host USB poll interval add latency around the configured release time. Main X/Y inversion applies; mouse pointer gain remains independent.
 
-Loading saved profiles retains their original values. Smoothing displays the stored pursuit time as a percentage: 1% is 1 ms, 60% is 30 ms, and 100% is 50 ms. The stored resolution is 1 ms, so neighboring percentages may share a time. Earlier periods above 50 ms are preserved until smoothing itself is edited. Apply and save changed settings. Changing profiles, disconnecting or resetting output clears pending movement.
+Loading saved profiles retains their original values. Smoothing displays the stored pursuit time as a percentage: 1% is 1 ms, 60% is 30 ms, 100% is 50 ms, and 200% is 100 ms. The stored resolution is 1 ms, so neighboring percentages may share a time. The upper values remain distinct: 199% stores 99 ms and reopens as 199%, while 200% stores 100 ms and reopens as 200%. Earlier periods above 100 ms are preserved until smoothing itself is edited. Apply and save changed settings. Changing profiles, disconnecting or resetting output clears pending movement.
 
 Actual on-screen movement also depends on the game’s deadzone, filtering and acceleration. Raise Analog minimum if small movements remain inside the game’s deadzone. Maximum normally stays at 100%. Stopping returns the stick to neutral even with a nonzero minimum.
 

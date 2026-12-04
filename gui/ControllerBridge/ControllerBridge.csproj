@@ -16,7 +16,7 @@
     <Product>ControllerBridge</Product>
     <Title>ControllerBridge</Title>
     <Version>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/../../firmware-version.txt').Trim())</Version>
-    <GuiRevision>0</GuiRevision>
+    <GuiRevision>2</GuiRevision>
     <AssemblyVersion>$(Version).$(GuiRevision)</AssemblyVersion>
     <FileVersion>$(Version).$(GuiRevision)</FileVersion>
     <FirmwareBuildDirectory Condition="'$(FirmwareBuildDirectory)' == ''">$(MSBuildProjectDirectory)/../../build</FirmwareBuildDirectory>
@@ -24,6 +24,9 @@
     <ApplicationIcon>../../Resources/ControllerBridge_icon.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <EmbeddedResource Include="../../licenses/ZXing.Net-Apache-2.0.txt" LogicalName="ControllerBridge.ZXing.License.txt" />
+    <None Include="../../licenses/ZXing.Net-Apache-2.0.txt" Link="licenses/ZXing.Net-Apache-2.0.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Always" ExcludeFromSingleFile="true" />
     <EmbeddedResource Include="../../Resources/ControllerBridge_icon.ico" LogicalName="ControllerBridge.App.ico" />
     <EmbeddedResource Include="$(FirmwareBuildDirectory)/ControllerBridge.uf2" LogicalName="ControllerBridge.Firmware.uf2" />
     <EmbeddedResource Include="$(FirmwareBuildDirectory)/firmware-package.json" LogicalName="ControllerBridge.Firmware.json" />

@@ -8,11 +8,11 @@ internal sealed class ConversionSettingsDialog : Form
     private readonly CheckBox rollingInvert = new DarkCheckBox { Text = L.T("回転方向を反転", "Reverse rotation"), AutoSize = true };
     private readonly CheckBox inertia = new DarkCheckBox { Text = L.T("疑似慣性を有効にする", "Enable pseudo-inertia"), AutoSize = true };
     private readonly ComboBox analogStick = Choice();
-    private readonly NumericUpDown analogSpeed = Number(1, 50), analogMinimum = Number(1, 100), analogReturn = Number(0, 2550);
+    private readonly NumericUpDown analogSpeed = Number(1, 50), analogMinimum = Number(1, 200), analogReturn = Number(0, 2550);
     private readonly NumericUpDown outputMinimum = Number(0, 99), outputMaximum = Number(1, 100);
     private readonly AnalogCurvePicker outputCurve = new();
     private readonly ComboBox paddleAnalogAxis = Choice();
-    private readonly NumericUpDown paddleAnalogSpeed = Number(1, 50), paddleSmoothing = Number(1, 100), paddleReturn = Number(0, 2550);
+    private readonly NumericUpDown paddleAnalogSpeed = Number(1, 50), paddleSmoothing = Number(1, 200), paddleReturn = Number(0, 2550);
     private readonly NumericUpDown paddleOutputMinimum = Number(0, 99), paddleOutputMaximum = Number(1, 100);
     private readonly AnalogCurvePicker paddleOutputCurve = new();
     private static ComboBox Choice() => new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 210, Anchor = AnchorStyles.Left };

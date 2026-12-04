@@ -38,7 +38,9 @@ The reference-board case uses a clear PETG lid with a light-diffusing fin. See t
 
 ## Current version
 
-**Current version: v0.37.0 (firmware 0.37.0).** The application uses Japanese on Japanese Windows and English otherwise. This README is available in English and Japanese. Detailed documentation and reference screenshots use English; profile names remain as entered.
+**Current version: v0.37.0 - GUI r2 (firmware 0.37.0).** The application uses Japanese on Japanese Windows and English otherwise. This README is available in English and Japanese. Detailed documentation and reference screenshots use English; profile names remain as entered.
+
+**0.37.0 GUI r2 — Smoothing:** Trackball and Paddle smoothing in Conversion mapping now supports 1–200%. Existing values keep the same response; 200% corresponds to 100 ms and remains 200% when reopened. Saved profiles and backups retain the same format. Firmware 0.37.0 is unchanged.
 
 **0.37.0 — USB-A reconnection:** Improves recognition after reconnecting a Full Speed controller to the standard board with R13 fitted. No resistor removal or extra setting is required for Full Speed use. Update to the bundled firmware; saved profiles and common settings are retained. Low Speed remains an optional capability for compatible controllers on R13-removed boards.
 
@@ -212,6 +214,12 @@ Use the existing pinned Pico SDK 2.1.1, Arm GCC 14.2.1, and .NET 9 SDK. The GUI 
 
 The configurator build also builds the normal firmware and embeds that exact UF2 with its SHA-256 manifest. Outputs are `build/ControllerBridge.uf2`, `dist/ControllerBridge.exe`, and a separate `dist/ControllerBridge.uf2` for manual recovery. Omit `-Restore` when GUI dependencies are already restored. Firmware tools default to `%USERPROFILE%\.pico-sdk`; use `-PicoSdkPath` and `-PicoToolsRoot` for another existing installation.
 
+## Profile QR images
+
+Right-click a registered profile and choose **QR Export** to preview its QR image, save it as PNG, or copy the image with **Ctrl+C**. Images are 680×680 pixels with 8×8-pixel QR modules, **Controller Bridge v0.37.0** above the QR, and the profile name below. It contains one profile, including current edits.
+
+Right-click an unused slot and choose **QR Import**, then open an image or paste it with **Ctrl+V**. Check the profile name and choose **Import**; use **Save settings to device** to apply the imported draft. Common settings, profile-switch shortcuts, slot order, and the active selection are not included. Existing JSON import and export remain available.
+
 ## Memory budget
 
 Allocation figures for the current firmware, calculated from its binary and linker sections:
@@ -230,7 +238,7 @@ Static SRAM consists of vector table 272, initialized data 46,776, and BSS 124,3
 
 Diagnostic output under `captures/`, build outputs, release binaries, and caches are ignored. Pico-PIO-USB is vendored without its Git history and verified against recorded hashes.
 
-Project code is provided under the [BSD 2-Clause License](LICENSE), copyright 2026 HKey2. Third-party code retains its own licenses under `third_party/` and `licenses/`. The remixed case STL files are separately licensed under [CC BY 4.0](hardware/case/LICENSE.md), with attribution to the original designer, barrenechea.
+Project code is provided under the [BSD 2-Clause License](LICENSE), copyright 2026 HKey2. Third-party code retains its own licenses under `third_party/` and `licenses/`. QR generation and reading use [ZXing.Net](https://github.com/micjahn/ZXing.Net) under the [Apache License 2.0](licenses/ZXing.Net-Apache-2.0.txt). The remixed case STL files are separately licensed under [CC BY 4.0](hardware/case/LICENSE.md), with attribution to the original designer, barrenechea.
 
 Switch 2 initialization commands are adapted from SDL under its [zlib license](licenses/SDL-zlib.txt); see the pinned source and protocol references in [XInput output](docs/xinput-output.md).
 

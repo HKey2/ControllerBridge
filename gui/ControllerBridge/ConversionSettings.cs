@@ -12,10 +12,10 @@ public sealed class ConversionSettings
             PaddleAnalogOutputCurve = AnalogCurvePicker.LowSpeedCurve };
         result.SetVirtualOptions(3m, 30, 100); return result;
     }
-    // Display endpoints are 1%=1ms and 100%=50ms. The saved period retains
-    // one-millisecond precision; 30ms is displayed as 60%.
-    internal static int SmoothingPercent(int periodMs) => 1 + ((Math.Clamp(periodMs, 1, 50) - 1) * 99 + 24) / 49;
-    internal static int SmoothingPeriodMs(int percent) => 1 + ((Math.Clamp(percent, 1, 100) - 1) * 49 + 49) / 99;
+    // Preserve the existing scale below 200%; the upper endpoint round-trips as 200%=100ms.
+    // Saved periods retain one-millisecond precision; 30ms is displayed as 60%.
+    internal static int SmoothingPercent(int periodMs) => Math.Min(200, 1 + ((Math.Clamp(periodMs, 1, 100) - 1) * 99 + 24) / 49);
+    internal static int SmoothingPeriodMs(int percent) => percent >= 200 ? 100 : 1 + ((Math.Clamp(percent, 1, 199) - 1) * 49 + 49) / 99;
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsVirtualPoint => (AnalogCurve == 20 || AnalogCurve == 30) && AnalogFullSpeed is >= 60001 and <= 65000;
     [System.Text.Json.Serialization.JsonIgnore]

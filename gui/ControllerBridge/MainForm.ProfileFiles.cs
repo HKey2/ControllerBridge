@@ -32,6 +32,8 @@ internal sealed partial class MainForm
         bool export = profiles[slot].Enabled;
         profileMenu.Items.Add(export ? L.T("エクスポート", "Export") : L.T("インポート", "Import"), null,
             async (_, _) => await TransferProfileFile(slot, export));
+        profileMenu.Items.Add(export ? L.T("QRエクスポート", "QR Export") : L.T("QRインポート", "QR Import"), null,
+            async (_, _) => await TransferProfileQr(slot, export));
         profileMenu.Show(slots, location);
     }
 
@@ -68,8 +70,28 @@ internal sealed partial class MainForm
 
     private void ImportProfileFile(int slot, string path, MouseUdlrSettings? migrationDefaults = null)
     {
+        ImportProfile(slot, ProfileFile.Load(path, migrationDefaults), migrationDefaults);
+    }
+
+    private async Task TransferProfileQr(int slot, bool export)
+    {
+        if (working || closing) return;
+        working = true; UpdateEnabled(); AbortLearning();
+        try
+        {
+            await WaitForPoll();
+            if (closing || profiles[slot].Enabled != export) return;
+            using ProfileQrDialog dialog = new(export ? profiles[slot].Clone() : null);
+            if (dialog.ShowDialog(this) == DialogResult.OK && !export && dialog.ImportedProfile is { } imported)
+                ImportProfile(slot, imported);
+        }
+        catch (Exception ex) { Ui.Error(this, ex); }
+        finally { working = false; UpdateEnabled(); }
+    }
+
+    private void ImportProfile(int slot, DeviceProfile imported, MouseUdlrSettings? migrationDefaults = null)
+    {
         if (profiles[slot].Enabled) throw new InvalidDataException(L.T("未使用スロットを選んでください。", "Select an unused slot."));
-        DeviceProfile imported = ProfileFile.Load(path, migrationDefaults);
         InputDirections.NormalizeProfile(imported, caps, fields);
         if (imported.LegacyConversionApplied) MessageBox.Show(this, LegacyImportNotice(migrationDefaults is not null), L.T("旧設定の変換", "Legacy settings conversion"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         if (!imported.Enabled) throw new InvalidDataException(L.T("ファイルに登録済みプロファイルがありません。", "The file does not contain an enabled profile."));
