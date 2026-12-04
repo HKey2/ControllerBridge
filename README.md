@@ -18,8 +18,8 @@
 - Configurable input polling interval (1–255 ms).
 - Up to 16 onboard profiles, with automatic controller matching and shortcut switching.
 - Customizable RGB LED colors for each profile.
-- Standalone operation after setup—no PC required during play.
 - Profile backup and restore.
+- Saving/restoring individual profiles via QR code
 - In Shared settings, use the bottom-left **Save** button to save the displayed settings to a JSON file, and **Restore** to load them into the editor. Choose **Save to device** to apply them. Host mode and display type are included.
 
 ## Notice

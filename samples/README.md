@@ -1,11 +1,11 @@
 # Sample slot configuration / サンプルスロット設定
 
-`ControllerBridge-Config-Sample_v0.22.0.json` is a complete 16-slot backup for ControllerBridge firmware 0.22.0 (JSON v5 / bank v8). It is included unchanged in the release ZIP, in this `samples/` folder.
+`ControllerBridge-Config-Sample_v0.37.0.json` contains sample settings for all 16 slots in ControllerBridge v0.37.0, including GUI r2. It is included in the release ZIP, in this `samples/` folder.
 
 ## 日本語
 
 1. デバイスを接続し、未保存の編集を保存または破棄します。
-2. **全スロットをバックアップ**で現在の設定を別のファイルへ保存します。
+2. **全スロットを保存**で現在の設定を別のファイルへ保存します。
 3. **全スロットを復帰**から、このフォルダーのサンプルJSONを選びます。
 4. 確認画面の内容を確認して復帰を実行します。
 
@@ -14,7 +14,7 @@
 ## English
 
 1. Connect the device and save or discard pending edits.
-2. Use **Back up all slots** to save the current configuration to a separate file.
+2. Use **Save all slots** to save the current configuration to a separate file.
 3. Choose **Restore all slots** and select the sample JSON in this folder.
 4. Review the confirmation and restore the sample.
 
