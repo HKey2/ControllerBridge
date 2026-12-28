@@ -778,15 +778,15 @@ static void handle_command(void) {
                 direction_settings=next;upr_set_direction_settings(&direction_settings);
                 status_led_set_brightness(direction_settings.led_brightness);
                 if(!brightness_changed)status_led_saved(true);
-                oled_work=status_oled_set_type(direction_settings.display_type);
+                oled_work=status_oled_configure(direction_settings.display_type,direction_settings.display_rotate!=0);
                 // Cancel only generated directions; ordinary buttons and the
                 // pointer queue remain independent of this common-setting edit.
                 ub_direction_reset(&direction_pulse);ub_queue_clear_hold(&outgoing);
             }
         }
-        memcpy(payload,"UDSE",4);put32(payload+4,14);
+        memcpy(payload,"UDSF",4);put32(payload+4,15);
         put32(payload+8,direction_settings.threshold);put32(payload+12,direction_settings.hold_ms);
-        put32(payload+16,direction_settings.wait_ms);put32(payload+20,(direction_setting_saved?1u:0u)|((uint32_t)direction_settings.led_brightness<<1));
+        put32(payload+16,direction_settings.wait_ms);put32(payload+20,(direction_setting_saved?1u:0u)|((uint32_t)direction_settings.led_brightness<<1)|((uint32_t)direction_settings.display_rotate<<3));
         memcpy(payload+24,direction_settings.targets,4);memcpy(payload+28,direction_settings.paddle_targets,4);put32(payload+32,udk_modes_pack(&direction_settings));put32(payload+36,direction_settings.host_mode);
         put32(payload+40,udk_inertia_pack(&direction_settings));put32(payload+44,direction_settings.inertia_interval_ms);put32(payload+48,direction_settings.display_type);
         put32(payload+52,UDISPLAY_SUPPORTED_MASK);break;
@@ -1140,7 +1140,7 @@ int __not_in_flash_func(main)(void) {
         direction_setting_saved=ub_store_save_configuration(&config,&direction_settings,false);
         if(!direction_setting_saved)boot_capture_ms=0;
     }
-    bool oled_present=status_oled_init(direction_settings.display_type);
+    bool oled_present=status_oled_init(direction_settings.display_type,direction_settings.display_rotate!=0);
     oled_work=oled_present && direction_settings.display_type!=UDISPLAY_OFF;
     saved_valid=load_snapshot(&selected_snapshot);
     start_usb_output(0);

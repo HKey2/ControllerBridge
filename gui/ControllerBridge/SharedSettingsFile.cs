@@ -24,6 +24,7 @@ internal static class SharedSettingsFile
         public bool? MaximizeLedBrightness { get; init; } // Version 2 compatibility.
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public uint? LedBrightness { get; init; }
+        public bool? DisplayRotate { get; init; }
     }
     private static void Validate(MouseUdlrSettings settings)
     {
@@ -37,12 +38,12 @@ internal static class SharedSettingsFile
     internal static void Save(string path, MouseUdlrSettings settings)
     {
         Validate(settings);
-        Document document = new() { Format = "ControllerBridge.SharedSettings", Version = 3,
+        Document document = new() { Format = "ControllerBridge.SharedSettings", Version = 4,
             Threshold = settings.Threshold, HoldMs = settings.HoldMs, WaitMs = settings.WaitMs,
             TrackballHoldThreshold = settings.TrackballHoldThreshold, InertiaThreshold = settings.InertiaThreshold,
             InertiaDecayPercent = settings.InertiaDecayPercent, InertiaIntervalMs = settings.InertiaIntervalMs,
             RollingGain10 = settings.RollingGain10, HostMode = settings.HostMode, DisplayType = settings.DisplayType,
-            LedBrightness = settings.LedBrightness };
+            LedBrightness = settings.LedBrightness, DisplayRotate = settings.DisplayRotate };
         string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
@@ -55,9 +56,10 @@ internal static class SharedSettingsFile
     {
         if (new FileInfo(path).Length > 64 * 1024) throw Invalid();
         Document document = JsonSerializer.Deserialize<Document>(File.ReadAllText(path)) ?? throw Invalid();
-        if (document.Format != "ControllerBridge.SharedSettings" || document.Version is not (1 or 2 or 3) ||
+        if (document.Format != "ControllerBridge.SharedSettings" || document.Version is not (1 or 2 or 3 or 4) ||
             (document.Version == 2 && document.MaximizeLedBrightness is null) ||
-            (document.Version == 3 && (document.LedBrightness is not uint level || !LedBrightnessLevels.IsSupported(level))) ||
+            (document.Version >= 3 && (document.LedBrightness is not uint level || !LedBrightnessLevels.IsSupported(level))) ||
+            (document.Version == 4 && document.DisplayRotate is null) ||
             document.TrackballHoldThreshold is < 1 or > 127 || document.RollingGain10 is < 1 or > 100) throw Invalid();
         if (document.HostMode == 3 && !supportsRumble)
             throw new InvalidDataException(L.T("このデバイスではPro出力を利用できません。", "This device does not support Pro output."));
@@ -66,7 +68,8 @@ internal static class SharedSettingsFile
             InertiaThreshold = document.InertiaThreshold, InertiaDecayPercent = document.InertiaDecayPercent,
             InertiaIntervalMs = document.InertiaIntervalMs, Rolling = (current.Rolling & ~65535u) | document.RollingGain10,
             HostMode = document.HostMode, DisplayType = document.DisplayType,
-            LedBrightness = document.Version == 3 ? document.LedBrightness!.Value :
+            DisplayRotate = document.Version >= 4 && document.DisplayRotate == true,
+            LedBrightness = document.Version >= 3 ? document.LedBrightness!.Value :
                 document.Version == 2 && document.MaximizeLedBrightness == true ? LedBrightnessLevels.High : LedBrightnessLevels.Off };
         Validate(loaded);
         return loaded;

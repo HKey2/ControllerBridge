@@ -1,6 +1,6 @@
 # OLED status display
 
-Firmware 0.36.0 supports a 64×32 OLED on the Waveshare RP2350-USB-A with SDA on GP6 and SCL on GP7. Connect the display to 3.3 V and GND. The display uses I²C1 at address 0x3C or 0x3D. The supported panel uses SSD1306-compatible commands, column offset 32, 32 display rows, and A1/C8 orientation; panels with different geometry need different firmware settings.
+Firmware 0.38.0 supports a 64×32 OLED on the Waveshare RP2350-USB-A with SDA on GP6 and SCL on GP7. Connect the display to 3.3 V and GND. The display uses I²C1 at address 0x3C or 0x3D. The supported panel uses SSD1306-compatible commands, column offset 32, 32 display rows, and selectable normal or 180-degree orientation; panels with different geometry need different firmware settings.
 
 The firmware checks the two display addresses only at startup. If neither responds, no display updates are attempted until the next restart. Connecting a display after startup therefore requires restarting the board.
 
@@ -9,6 +9,14 @@ The firmware checks the two display addresses only at startup. If neither respon
 ![SSD1306 OLED connection pins on the RP2350-USB-A: GND, 3V3, GP6/SDA and GP7/SCL](images/oled/ssd1306-oled-connection-pins-rp2350-usb-a.png)
 
 Reference wiring: ① GND, ② 3V3, ③ GP6 / SDA, ④ GP7 / SCL.
+
+## Display orientation
+
+In **Shared settings → Display**, enable **Rotate display 180°** (**表示を180度回転** in Japanese), then choose **Save to device**. Use it when the board or display is mounted in the opposite direction. It rotates the complete screen, including text and status information, for every display type.
+
+The option defaults to OFF and applies to all profiles. It is retained after restart and included in shared-settings files. Older firmware settings and older shared-settings files use OFF. You can save the orientation while the display type is OFF; it takes effect when the display is enabled. Install the bundled firmware 0.38.0 or later to use this setting.
+
+Rotation uses the display controller's scan directions. Normal refresh frequency and data volume are unchanged; switching orientation refreshes the screen once.
 
 ## LED brightness for the OLED reference case
 

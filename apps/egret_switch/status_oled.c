@@ -8,8 +8,8 @@
 #include <string.h>
 #include <limits.h>
 
-enum { IDLE, INITIALIZING, ADDRESSING, DRAWING, TURNING_ON, TURNING_OFF };
-static bool healthy,initialized,view_valid,display_on;
+enum { IDLE, INITIALIZING, ADDRESSING, DRAWING, TURNING_ON, TURNING_OFF, ORIENTING };
+static bool healthy,initialized,view_valid,display_on,rotate,orientation_pending;
 static uint8_t state,mode_seen,type;
 static unsigned slot_seen;
 static uint32_t generation_seen,started,period_seen,ids_seen,in_period_seen,bytes_seen;
@@ -17,9 +17,10 @@ static const uint8_t *sending;
 static unsigned send_size,send_offset,last_remaining;
 static char shown[4][9];
 static uint8_t frame[257]={0x40},page[65]={0x40},dirty_rows,sending_row;
-static const uint8_t initialize[]={0x00,0xae,0xd5,0x80,0xa8,31,0xd3,0,
+static uint8_t initialize[]={0x00,0xae,0xd5,0x80,0xa8,31,0xd3,0,
     0x40,0x8d,0x14,0x20,0x00,0xa1,0xc8,0xda,0x12,0x81,127,
     0xd9,0xf1,0xdb,0x40,0xa4,0xa6};
+static uint8_t orientation[]={0x00,0xa1,0xc8};
 static uint8_t address[]={0x00,0x21,32,95,0x22,0,0};
 static const uint8_t turn_on[]={0x00,0xaf},turn_off[]={0x00,0xae};
 
@@ -111,14 +112,16 @@ static void begin_row(uint32_t now) {
     memcpy(page+1,frame+1+64*sending_row,64);
     begin(ADDRESSING,address,sizeof(address),now);
 }
-bool status_oled_set_type(uint8_t display_type) {
+bool status_oled_configure(uint8_t display_type,bool rotate_display) {
     if(!healthy || !udisplay_valid(display_type))return false;
     uc_display_enable(display_type==UDISPLAY_DETAIL_A || display_type==UDISPLAY_DETAIL_C);
+    if(rotate!=rotate_display) { rotate=rotate_display;orientation_pending=true;view_valid=false; }
     if(type!=display_type) { type=display_type;view_valid=false;reset_sample(); }
     return type!=UDISPLAY_OFF || state!=IDLE || display_on;
 }
-bool status_oled_init(uint8_t display_type) {
+bool status_oled_init(uint8_t display_type,bool rotate_display) {
     healthy=initialized=view_valid=display_on=false;state=IDLE;dirty_rows=0;reset_sample();uc_display_enable(false);
+    rotate=rotate_display;orientation_pending=false;
     type=udisplay_valid(display_type)?display_type:UDISPLAY_DEFAULT;
     i2c_init(i2c1,400000);
     gpio_set_function(CONTROLLER_OLED_SDA_PIN,GPIO_FUNC_I2C);
@@ -171,7 +174,15 @@ bool status_oled_task(uint32_t now,char mode,unsigned slot,uint32_t generation,c
         if(display_on) { begin(TURNING_OFF,turn_off,sizeof(turn_off),now);return true; }
         return false;
     }
-    if(!initialized) { begin(INITIALIZING,initialize,sizeof(initialize),now);return true; }
+    if(!initialized) {
+        // Select the scan directions only when no transfer owns this buffer.
+        initialize[13]=rotate?0xa0:0xa1;initialize[14]=rotate?0xc0:0xc8;
+        orientation_pending=false;begin(INITIALIZING,initialize,sizeof(initialize),now);return true;
+    }
+    if(orientation_pending) {
+        orientation[1]=rotate?0xa0:0xa1;orientation[2]=rotate?0xc0:0xc8;
+        orientation_pending=false;begin(ORIENTING,orientation,sizeof(orientation),now);return true;
+    }
     if(type==UDISPLAY_NAME_PERIOD_SLOT || type==UDISPLAY_DETAIL_A)sample_period(now);
     uint32_t ids=(type==UDISPLAY_DETAIL_A || type==UDISPLAY_DETAIL_B || type==UDISPLAY_DETAIL_C || type==UDISPLAY_SEND_INFO)?upr_device_ids():0;
     char rows[4][9];

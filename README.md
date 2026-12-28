@@ -38,7 +38,9 @@ The reference-board case uses a clear PETG lid with a light-diffusing fin. See t
 
 ## Current version
 
-**Current version: v0.37.0 - GUI r2 (firmware 0.37.0).** The application uses Japanese on Japanese Windows and English otherwise. This README is available in English and Japanese. Detailed documentation and reference screenshots use English; profile names remain as entered.
+**Current version: v0.38.0 (firmware 0.38.0).** The application uses Japanese on Japanese Windows and English otherwise. This README is available in English and Japanese. Detailed documentation and reference screenshots use English; profile names remain as entered.
+
+**0.38.0 — OLED rotation:** Shared settings → Display now includes **Rotate display 180°**. The setting applies to all display types, is retained after restart, and is included in shared-settings files. It defaults to OFF and preserves existing display settings. Install the bundled firmware to use it.
 
 **0.37.0 GUI r2 — Smoothing:** Trackball and Paddle smoothing in Conversion mapping now supports 1–200%. Existing values keep the same response; 200% corresponds to 100 ms and remains 200% when reopened. Saved profiles and backups retain the same format. Firmware 0.37.0 is unchanged.
 
@@ -216,7 +218,7 @@ The configurator build also builds the normal firmware and embeds that exact UF2
 
 ## Profile QR images
 
-Right-click a registered profile and choose **QR Export** to preview its QR image, save it as PNG, or copy the image with **Ctrl+C**. Images are 680×680 pixels with 8×8-pixel QR modules, **Controller Bridge v0.37.0** above the QR, and the profile name below. It contains one profile, including current edits.
+Right-click a registered profile and choose **QR Export** to preview its QR image, save it as PNG, or copy the image with **Ctrl+C**. Images are 680×680 pixels with 8×8-pixel QR modules, **Controller Bridge v0.38.0** above the QR, and the profile name below. It contains one profile, including current edits.
 
 Right-click an unused slot and choose **QR Import**, then open an image or paste it with **Ctrl+V**. Check the profile name and choose **Import**; use **Save settings to device** to apply the imported draft. Common settings, profile-switch shortcuts, slot order, and the active selection are not included. Existing JSON import and export remain available.
 
@@ -226,13 +228,13 @@ Allocation figures for the current firmware, calculated from its binary and link
 
 | Resource | Used or reserved | Remaining |
 |---|---:|---:|
-| Flash, 2,097,152 bytes | Code/initial values 214,140; persistent storage 49,152 | 1,833,860 |
-| SRAM, 532,480 bytes | Static data 171,444; two stacks 8,192 | 352,844 |
+| Flash, 2,097,152 bytes | Code/initial values 216,184; persistent storage 49,152 | 1,831,816 |
+| SRAM, 532,480 bytes | Static data 171,420; two stacks 8,192 | 352,868 |
 | One bank copy, 16,384 bytes | Payload 14,676 + header 16 | 1,692 |
 | Saved measurement, 4,096 bytes | Payload 3,784 + header 16 | 296 |
-| Common settings, 4,096 bytes | Legacy header/payload 56 + alignment 8 + direction/mode/display/LED records 212 | 3,820 |
+| Common settings, 4,096 bytes | Legacy header/payload 56 + alignment 8 + direction/mode/display/LED/rotation records 228 | 3,804 |
 
-Static SRAM consists of vector table 272, initialized data 46,776, and BSS 124,396 bytes. The minimum heap reservation of 2,048 bytes is included in remaining SRAM. These are allocation figures, not measured peak stack/heap values. Profile size is 896 bytes, bank payload 14,676 bytes, and UF2 428,544 bytes.
+Static SRAM consists of vector table 272, initialized data 46,752, and BSS 124,396 bytes. The minimum heap reservation of 2,048 bytes is included in remaining SRAM. These are allocation figures, not measured peak stack/heap values. Profile size is 896 bytes, bank payload 14,676 bytes, and UF2 432,640 bytes.
 
 ## Repository contents and license
 

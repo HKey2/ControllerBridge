@@ -48,9 +48,12 @@ typedef struct { uint32_t magic,version,options,interval_ms,crc; } inertia_setti
 #define DISPLAY_MAGIC 0x31505344u // DSP1 at offset 244; stable display type ID.
 #define LED_BRIGHTNESS_MAGIC 0x31424d4cu // LMB1 at offset 260; missing records default to off.
 
-typedef struct { direction_setting threshold;direction_gain_setting gains;direction_hold_setting hold;direction_wait_setting wait;direction_map_setting map,paddle_map;rolling_setting rolling,trackball_hold,rolling_step;inertia_setting inertia;rolling_setting host_mode,display,led_brightness; } direction_records;
-_Static_assert(sizeof(direction_records)==212,"cursor Flash records layout");
+#define DISPLAY_ROTATION_MAGIC 0x31544f52u // ROT1 at offset 276; missing records keep the existing orientation.
+
+typedef struct { direction_setting threshold;direction_gain_setting gains;direction_hold_setting hold;direction_wait_setting wait;direction_map_setting map,paddle_map;rolling_setting rolling,trackball_hold,rolling_step;inertia_setting inertia;rolling_setting host_mode,display,led_brightness,display_rotate; } direction_records;
+_Static_assert(sizeof(direction_records)==228,"cursor Flash records layout");
 _Static_assert(DIRECTION_OFFSET+offsetof(direction_records,led_brightness)==260,"LED record follows unchanged display record");
+_Static_assert(DIRECTION_OFFSET+offsetof(direction_records,display_rotate)==276,"rotation follows unchanged LED record");
 _Static_assert(DIRECTION_OFFSET+sizeof(direction_records)<=FLASH_SECTOR_SIZE,"cursor records fit configuration sector");
 _Static_assert(sizeof(store_header)+sizeof(ub_configuration)<=DIRECTION_OFFSET,"configuration extension overlap");
 extern char __flash_binary_end;
@@ -189,7 +192,11 @@ bool ub_store_load_direction_settings(udk_settings *settings) {
     bool led_valid=led->magic==LED_BRIGHTNESS_MAGIC && led->version==1 && led->value<=UDK_LED_LOW &&
         led->crc==crc32((const uint8_t *)led,12);
     if(led_valid)settings->led_brightness=(uint8_t)led->value;
-    return led_valid && display_valid && host_valid && inertia_valid && threshold_valid && gains_valid && hold_valid && wait_valid && map_valid && paddle_valid && rolling_valid && trackball_valid && step_valid;
+    const rolling_setting *rotation=led+1;
+    bool rotation_valid=rotation->magic==DISPLAY_ROTATION_MAGIC && rotation->version==1 && rotation->value<=1 &&
+        rotation->crc==crc32((const uint8_t *)rotation,12);
+    if(rotation_valid)settings->display_rotate=(uint8_t)rotation->value;
+    return rotation_valid && led_valid && display_valid && host_valid && inertia_valid && threshold_valid && gains_valid && hold_valid && wait_valid && map_valid && paddle_valid && rolling_valid && trackball_valid && step_valid;
 }
 bool ub_store_save_configuration(const ub_configuration *config,const udk_settings *settings,bool host_running) {
     if(!udk_settings_valid(settings))return false;
@@ -206,7 +213,8 @@ bool ub_store_save_configuration(const ub_configuration *config,const udk_settin
         .inertia={INERTIA_MAGIC,1,udk_inertia_pack(settings),settings->inertia_interval_ms,0},
         .host_mode={HOST_MODE_MAGIC,1,settings->host_mode,0},
         .display={DISPLAY_MAGIC,1,settings->display_type,0},
-        .led_brightness={LED_BRIGHTNESS_MAGIC,1,settings->led_brightness,0}};
+        .led_brightness={LED_BRIGHTNESS_MAGIC,1,settings->led_brightness,0},
+        .display_rotate={DISPLAY_ROTATION_MAGIC,1,settings->display_rotate,0}};
     memcpy(records.map.targets,settings->targets,4);memcpy(records.paddle_map.targets,settings->paddle_targets,4);
     records.threshold.crc=crc32((const uint8_t *)&records.threshold,12);
     records.gains.crc=crc32((const uint8_t *)&records.gains,12);
@@ -221,5 +229,6 @@ bool ub_store_save_configuration(const ub_configuration *config,const udk_settin
     records.host_mode.crc=crc32((const uint8_t *)&records.host_mode,12);
     records.display.crc=crc32((const uint8_t *)&records.display,12);
     records.led_brightness.crc=crc32((const uint8_t *)&records.led_brightness,12);
+    records.display_rotate.crc=crc32((const uint8_t *)&records.display_rotate,12);
     return save(0,config,sizeof(*config),host_running,&records);
 }

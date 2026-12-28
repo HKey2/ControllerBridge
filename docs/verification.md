@@ -773,16 +773,16 @@ No toolchain is installed or changed by this separation. The normal GUI remains 
 
 ## Current normal-build memory
 
-Firmware 0.36.0 allocation:
+Firmware 0.38.0 allocation:
 
 | Resource | Used or reserved | Remaining |
 |---|---:|---:|
-| Flash, 2,097,152 bytes | Code/initial values 214,060; persistent storage 49,152 | 1,833,940 |
-| SRAM, 532,480 bytes | Static data 171,412; two stacks 8,192 | 352,876 |
+| Flash, 2,097,152 bytes | Code/initial values 216,184; persistent storage 49,152 | 1,831,816 |
+| SRAM, 532,480 bytes | Static data 171,420; two stacks 8,192 | 352,868 |
 | One bank copy, 16,384 bytes | Payload 14,676 + header 16 | 1,692 |
 | Saved measurement, 4,096 bytes | Payload 3,784 + header 16 | 296 |
-| Common settings, 4,096 bytes | Legacy header/payload 56 + alignment 8 + direction/mode/display/LED records 212 | 3,820 |
+| Common settings, 4,096 bytes | Legacy header/payload 56 + alignment 8 + direction/mode/display/LED/rotation records 228 | 3,804 |
 
-Static SRAM consists of vector table 272, initialized data 46,744, and BSS 124,396 bytes. The minimum heap reservation of 2,048 bytes is included in remaining SRAM. These are allocation figures, not measured peak stack/heap values. Profile size is 896 bytes, bank payload 14,676 bytes, and UF2 428,544 bytes.
+Static SRAM consists of vector table 272, initialized data 46,752, and BSS 124,396 bytes. The minimum heap reservation of 2,048 bytes is included in remaining SRAM. These are allocation figures, not measured peak stack/heap values. Profile size is 896 bytes, bank payload 14,676 bytes, and UF2 432,640 bytes.
 
-The runtime shared-settings structure remains 40 bytes. GUI buffers use PC memory outside the board totals.
+The runtime shared-settings structure occupies 44 bytes. GUI buffers use PC memory outside the board totals.

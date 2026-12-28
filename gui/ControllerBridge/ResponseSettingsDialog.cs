@@ -12,6 +12,7 @@ internal sealed partial class MouseUdlrSettingsDialog : Form
     private readonly TableLayoutPanel values;
     private bool saving;
     private readonly ComboBox displayType = new() { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
+    private readonly DarkCheckBox displayRotate = new() { Text = L.T("表示を180度回転", "Rotate display 180°"), AutoSize = true, Anchor = AnchorStyles.Left, Margin = new(12, 3, 4, 3) };
     private readonly ComboBox ledBrightness = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 130, Anchor = AnchorStyles.Right, Margin = new(4, 8, 4, 4) };
     private uint SelectedLedBrightness => ledBrightness.SelectedItem is LedBrightnessLevels.Choice choice ? choice.Id : original.LedBrightness;
     private uint SelectedDisplayType => displayType.SelectedItem is DisplayTypes.Choice choice ? choice.Id : original.DisplayType;
@@ -107,7 +108,14 @@ internal sealed partial class MouseUdlrSettingsDialog : Form
         displayType.AccessibleName = L.T("表示タイプ", "Display type");
         displayType.Items.AddRange(DisplayTypes.Choices);
         displayType.SelectedItem = displayType.Items.Cast<DisplayTypes.Choice>().Single(item => item.Id == current.DisplayType);
-        display.RowStyles.Add(new(SizeType.AutoSize)); display.Controls.Add(displayType, 0, display.RowCount++); display.SetColumnSpan(displayType, 3);
+        TableLayoutPanel displayOptions = new() { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty };
+        HoldLayout(displayOptions);
+        displayOptions.ColumnStyles.Add(new(SizeType.Percent, 100)); displayOptions.ColumnStyles.Add(new(SizeType.AutoSize));
+        displayOptions.RowStyles.Add(new(SizeType.AutoSize));
+        displayRotate.Checked = current.DisplayRotate;
+        displayOptions.Controls.Add(displayType, 0, 0); displayOptions.Controls.Add(displayRotate, 1, 0);
+        displayType.DropDownWidth = DisplayTypes.Choices.Max(choice => TextRenderer.MeasureText(choice.Label, Font).Width) + SystemInformation.VerticalScrollBarWidth + 24;
+        display.RowStyles.Add(new(SizeType.AutoSize)); display.Controls.Add(displayOptions, 0, display.RowCount++); display.SetColumnSpan(displayOptions, 3);
         Label brightnessLabel = Ui.Label(L.T("OLED付リファレンスケース向けに輝度を調整", "Adjust brightness for the OLED reference case"));
         brightnessLabel.Anchor = AnchorStyles.Left; brightnessLabel.Margin = new(4, 8, 4, 4);
         ledBrightness.AccessibleName = brightnessLabel.Text;
@@ -147,6 +155,7 @@ internal sealed partial class MouseUdlrSettingsDialog : Form
             control.TextChanged += (_, _) => UpdateSaveButton();
         }
         displayType.SelectedIndexChanged += (_, _) => UpdateSaveButton();
+        displayRotate.CheckedChanged += (_, _) => UpdateSaveButton();
         ledBrightness.SelectedIndexChanged += (_, _) => UpdateSaveButton();
         hostGc.CheckedChanged += (_, _) => UpdateSaveButton();
         hostPro.CheckedChanged += (_, _) => UpdateSaveButton();
@@ -169,7 +178,7 @@ internal sealed partial class MouseUdlrSettingsDialog : Form
         return original with { Threshold = (uint)threshold.Value, HoldMs = (uint)hold.Value, WaitMs = (uint)wait.Value,
             Trackball = (original.Trackball & ~255u) | (uint)holdThreshold.Value, InertiaThreshold = (uint)inertiaThreshold.Value,
             InertiaDecayPercent = (uint)(inertiaDecay.Value * 100m), InertiaIntervalMs = (uint)inertiaInterval.Value,
-            Rolling = (original.Rolling & ~65535u) | (uint)(rollingGain.Value * 10m), DisplayType = SelectedDisplayType, LedBrightness = SelectedLedBrightness,
+            Rolling = (original.Rolling & ~65535u) | (uint)(rollingGain.Value * 10m), DisplayType = SelectedDisplayType, DisplayRotate = displayRotate.Checked, LedBrightness = SelectedLedBrightness,
             HostMode = hostGc.Checked ? 4u : hostPro.Checked ? 3u : hostAuto.Checked ? 2u : hostX.Checked ? 1u : 0u, Persisted = true };
     }
     private void SaveFile()
@@ -204,6 +213,7 @@ internal sealed partial class MouseUdlrSettingsDialog : Form
             hostS.Checked = loaded.HostMode == 0; hostX.Checked = loaded.HostMode == 1;
             hostAuto.Checked = loaded.HostMode == 2; hostPro.Checked = loaded.HostMode == 3; hostGc.Checked = loaded.HostMode == 4;
             displayType.SelectedItem = displayType.Items.Cast<DisplayTypes.Choice>().Single(item => item.Id == loaded.DisplayType);
+            displayRotate.Checked = loaded.DisplayRotate;
             ledBrightness.SelectedItem = ledBrightness.Items.Cast<LedBrightnessLevels.Choice>().Single(item => item.Id == loaded.LedBrightness);
             UpdateSaveButton();
             status.Text = L.T("共通設定を画面に復帰しました。「デバイスに保存」で反映します。", "Restored shared settings into the editor. Choose “Save to device” to apply them.");
@@ -214,7 +224,7 @@ internal sealed partial class MouseUdlrSettingsDialog : Form
     private bool HasChanges()
     {
         bool changed = (hostGc.Checked ? 4u : hostPro.Checked ? 3u : hostAuto.Checked ? 2u : hostX.Checked ? 1u : 0u) != original.HostMode || SelectedDisplayType != original.DisplayType ||
-            SelectedLedBrightness != original.LedBrightness;
+            SelectedLedBrightness != original.LedBrightness || displayRotate.Checked != original.DisplayRotate;
         for (int i = 0; i < editors.Length; i++)
         {
             NumericUpDown control = editors[i];
