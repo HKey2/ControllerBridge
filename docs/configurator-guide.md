@@ -104,7 +104,9 @@ The 16 slots form one saved settings set. A profile is one part of that set. **S
 
 Per-profile output modes, button behavior, shift settings, and LED colors are included. Common diagnostic settings and saved measurements are separate. Save or discard drafts before either operation.
 
-New backups use `ControllerBridge.Slots`, JSON version 6, with a SHA-256 checksum. JSON v2/v3/v5 backups are verified and converted. Binary v5 gains disabled shift; binary v6 retains its first three modifiers; v8 retains its assignments and migrates with rumble off. Missing shared conversion settings use the import defaults described under [compatibility](#import-and-upgrade-compatibility). JSON v1/v4 remain unsupported. Keep a pre-upgrade backup if returning to old firmware: it cannot read v9 banks or JSON v6. The board validates payload, generation, CRC and profiles before writing the inactive copy; an interrupted transfer before commit leaves the active bank intact.
+If a restore timed out with USB-A empty on older firmware, keep the board powered until saving finishes. Reconnect and reload the slots before trying again. Use **Firmware update** to install version 0.38.1 or later.
+
+New backups use `ControllerBridge.Slots`, JSON version 10, with a SHA-256 checksum. JSON versions 2, 3 and 5 through 9 are verified and converted. Binary v5 gains disabled shift; binary v6 retains its first three modifiers; v8 retains its assignments and migrates with rumble off. Missing shared conversion settings use the import defaults described under [compatibility](#import-and-upgrade-compatibility). JSON v1/v4 remain unsupported. Keep a pre-upgrade backup if you plan to return to an older version that cannot read newer settings. The board validates payload, generation, CRC and profiles before writing the inactive copy; an interrupted transfer before commit leaves the active bank intact.
 
 ### Included sample slots
 
@@ -373,7 +375,7 @@ In USB mouse or Mouse + Gamepad, choose **X axis** or **Y axis** in the Paddle *
 
 ## Import and upgrade compatibility
 
-Current device profiles and banks use version 11; exports use JSON version 8. Published v5, v6, v8, v9 and v10 device banks, and JSON v2/v3/v5/v6/v7 exports, are accepted. Profiles from versions before rumble support keep rumble off; existing rumble preferences are preserved. Main bindings, axes, IDs, selection, shortcuts, RGB and rapid-fire settings are retained. v5 has shift disabled; v6 keeps the first three modifiers and drops only a fourth. Shifted output mappings remain intact.
+Current device profiles and banks use version 13. Exports use JSON version 10. Device banks from versions 5, 6 and 8 through 12 and JSON exports from versions 2, 3 and 5 through 9 are accepted. Profiles from versions before rumble support keep rumble off; existing rumble preferences are preserved. Main bindings, axes, IDs, selection, shortcuts, RGB and rapid-fire settings are retained. v5 has shift disabled; v6 keeps the first three modifiers and drops only a fourth. Shifted output mappings remain intact.
 
 Device migration copies the saved shared maps, modes, stick/reversal and rotation step into every profile, then writes and verifies the inactive bank before adopting it. The old source remains available if that first write is interrupted. A v5 migration first uses Bank A so its two smaller legacy copies remain untouched. New tuning defaults only initialize missing records; existing valid timings and sensitivity survive.
 

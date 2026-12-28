@@ -1,6 +1,6 @@
 # OLED status display
 
-Firmware 0.38.0 supports a 64×32 OLED on the Waveshare RP2350-USB-A with SDA on GP6 and SCL on GP7. Connect the display to 3.3 V and GND. The display uses I²C1 at address 0x3C or 0x3D. The supported panel uses SSD1306-compatible commands, column offset 32, 32 display rows, and selectable normal or 180-degree orientation; panels with different geometry need different firmware settings.
+Firmware 0.38.1 supports a 64×32 OLED on the Waveshare RP2350-USB-A with SDA on GP6 and SCL on GP7. Connect the display to 3.3 V and GND. The display uses I²C1 at address 0x3C or 0x3D. The supported panel uses SSD1306-compatible commands, column offset 32, 32 display rows, and selectable normal or 180-degree orientation; panels with different geometry need different firmware settings.
 
 The firmware checks the two display addresses only at startup. If neither responds, no display updates are attempted until the next restart. Connecting a display after startup therefore requires restarting the board.
 

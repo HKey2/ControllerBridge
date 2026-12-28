@@ -834,14 +834,25 @@ static void __not_in_flash_func(run_low_speed)(void) {
         publish_statistics();
     }
 }
+static void wait_for_probe(bool suspend_bus) {
+    if(suspend_bus)ut_suspend_for_probe();
+    // Keep the startup/retry interval, but allow every Flash erase and page
+    // program to synchronize here instead of waiting for the next probe.
+    uint32_t start=time_us_32();
+    while((uint32_t)(time_us_32()-start)<750000u) {
+        pause_point();
+        ut_pump();
+    }
+}
 void __not_in_flash_func(uc_host_run)(const uc_host_options *opts) {
     options=*opts;ut_init(options.dp_pin,options.sense_speed);
+    wait_for_probe(true);
     status(UC_START,0);last_statistics=time_us_32();
     for(;;) {
         pause_point();uc_bootsel_host_service();commands();ucf_detach();
         if(!enumerate()) {
             status(UC_ENUM_FAILED,stats.attempts);
-            if(probe_missing)ut_wait_for_device(750);else ut_delay_ms(750);
+            wait_for_probe(probe_missing);
             publish_statistics();continue;
         }
         if(low_speed)run_low_speed();else run_full_speed();

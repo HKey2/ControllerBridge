@@ -37,7 +37,7 @@ uint8_t ut_data_toggle(uint8_t address,uint8_t endpoint);
 void ut_set_data_toggle(uint8_t address,uint8_t endpoint,uint8_t toggle);
 void ut_delay_ms(uint32_t ms);
 // Leave the bus idle without traffic; the next reset resumes discovery.
-void ut_wait_for_device(uint32_t ms);
+void ut_suspend_for_probe(void);
 // Primary discovery always starts at Full Speed. A fallback reset is allowed
 // only after the primary probe fails and stable Low Speed idle is observed.
 bool ut_reset(bool low_speed_fallback);

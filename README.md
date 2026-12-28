@@ -38,7 +38,9 @@ The reference-board case uses a clear PETG lid with a light-diffusing fin. See t
 
 ## Current version
 
-**Current version: v0.38.0 (firmware 0.38.0).** The application uses Japanese on Japanese Windows and English otherwise. This README is available in English and Japanese. Detailed documentation and reference screenshots use English; profile names remain as entered.
+**Current version: v0.38.1 (firmware 0.38.1).** The application uses Japanese on Japanese Windows and English otherwise. This README is available in English and Japanese. Detailed documentation and reference screenshots use English; profile names remain as entered.
+
+**0.38.1 — Restoring all slots**  Restoring all slots or saving settings could time out when no controller was connected to USB-A. Use **Firmware update** to install the fix on the board. Your saved settings and existing backups remain compatible.
 
 **0.38.0 — OLED rotation:** Shared settings → Display now includes **Rotate display 180°**. The setting applies to all display types, is retained after restart, and is included in shared-settings files. It defaults to OFF and preserves existing display settings. Install the bundled firmware to use it.
 
@@ -162,7 +164,7 @@ The board stores **16 slots**, including multiple settings for one controller. E
 - **Delete profile** clears the selected slot when you save it.
 - **LED RGB settings**, below Delete profile, selects the default dim blue (0, 0, 1) or exact R/G/B values from 0 to 255. Save the slot to apply it. Black (0, 0, 0) turns the ready LED off; status notifications still take priority. A six-digit RGB code field below the spinners accepts web colors with or without a leading # and stays synchronized with the channels. The preview uses a fixed display-only gamma of 4.0; saved RGB values remain exact.
 - Drag a profile, or use `Alt+Up` / `Alt+Down`, to reorder saved slots. Pending settings prompt you to save and continue. Completed moves save immediately and carry IDs, shortcuts, and selections with them.
-- **Save all slots** and **Restore all slots** handle the whole bank in one JSON file. Current backups use `ControllerBridge.Slots`, JSON version 5. Version-2/3 backups and individual exports are converted; version 2 has no shifted mappings. Version 1 remains unsupported.
+- **Save all slots** and **Restore all slots** use one JSON file for all 16 slots and the profile switching settings. Current backups use `ControllerBridge.Slots` version 10. Versions 2, 3 and 5 through 9 can also be restored. Version 2 has no shifted mappings.
 - **Button shift…**, in the mapping editor, learns one to three physical keys. Holding all keys activates a button-only shifted page; unchanged outputs inherit the main mapping. Choose **Apply to draft**, then save the slot. All four axes stay common. See the [shift guide](docs/button-shift.md) for consumption, remapping and shortcut rules.
 - **Shared settings** saves common thresholds, timings, sensitivity, inertia tuning and S/X host mode. **Conversion mapping** edits targets, modes, rotation steps and inertia enable in the selected profile draft. See [settings](docs/configurator-guide.md#conversion-mapping-and-shared-settings).
 - **Profile switching...** configures a roughly one-second BOOT hold or a controller shortcut. The selected profile is retained across reconnections.
@@ -218,7 +220,7 @@ The configurator build also builds the normal firmware and embeds that exact UF2
 
 ## Profile QR images
 
-Right-click a registered profile and choose **QR Export** to preview its QR image, save it as PNG, or copy the image with **Ctrl+C**. Images are 680×680 pixels with 8×8-pixel QR modules, **Controller Bridge v0.38.0** above the QR, and the profile name below. It contains one profile, including current edits.
+Right-click a registered profile and choose **QR Export** to preview its QR image, save it as PNG, or copy the image with **Ctrl+C**. Images are 680×680 pixels with 8×8-pixel QR modules, **Controller Bridge v0.38.1** above the QR, and the profile name below. It contains one profile, including current edits.
 
 Right-click an unused slot and choose **QR Import**, then open an image or paste it with **Ctrl+V**. Check the profile name and choose **Import**; use **Save settings to device** to apply the imported draft. Common settings, profile-switch shortcuts, slot order, and the active selection are not included. Existing JSON import and export remain available.
 
@@ -228,13 +230,13 @@ Allocation figures for the current firmware, calculated from its binary and link
 
 | Resource | Used or reserved | Remaining |
 |---|---:|---:|
-| Flash, 2,097,152 bytes | Code/initial values 216,184; persistent storage 49,152 | 1,831,816 |
-| SRAM, 532,480 bytes | Static data 171,420; two stacks 8,192 | 352,868 |
+| Flash, 2,097,152 bytes | Code/initial values 215,928; persistent storage 49,152 | 1,832,072 |
+| SRAM, 532,480 bytes | Static data 171,484; two stacks 8,192 | 352,804 |
 | One bank copy, 16,384 bytes | Payload 14,676 + header 16 | 1,692 |
 | Saved measurement, 4,096 bytes | Payload 3,784 + header 16 | 296 |
 | Common settings, 4,096 bytes | Legacy header/payload 56 + alignment 8 + direction/mode/display/LED/rotation records 228 | 3,804 |
 
-Static SRAM consists of vector table 272, initialized data 46,752, and BSS 124,396 bytes. The minimum heap reservation of 2,048 bytes is included in remaining SRAM. These are allocation figures, not measured peak stack/heap values. Profile size is 896 bytes, bank payload 14,676 bytes, and UF2 432,640 bytes.
+Static SRAM consists of vector table 272, initialized data 46,816, and BSS 124,396 bytes. The minimum heap reservation of 2,048 bytes is included in remaining SRAM. These are allocation figures, not measured peak stack/heap values. Profile size is 896 bytes, bank payload 14,676 bytes, and UF2 432,128 bytes.
 
 ## Repository contents and license
 
