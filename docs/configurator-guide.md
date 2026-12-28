@@ -110,7 +110,7 @@ New backups use `ControllerBridge.Slots`, JSON version 10, with a SHA-256 checks
 
 ### Included sample slots
 
-The repository and release ZIP include [samples/ControllerBridge-Config-Sample_v0.37.0.json](../samples/ControllerBridge-Config-Sample_v0.37.0.json). Back up your current slots first, then choose **Restore all slots** to load it. This replaces the complete bank, including unused slots; it is not an individual-profile import. Review controller identities and mappings for your hardware. See the [sample instructions](../samples/README.md).
+The repository and release ZIP include [samples/ControllerBridge-Config-Sample_v0.38.1.json](../samples/ControllerBridge-Config-Sample_v0.38.1.json). Back up your current slots first, then choose **Restore all slots** to load it. This replaces the complete bank, including unused slots; it is not an individual-profile import. Review controller identities and mappings for your hardware. See the [sample instructions](../samples/README.md).
 
 ### Individual profile files
 

@@ -1,6 +1,6 @@
 # Sample slot configuration / サンプルスロット設定
 
-`ControllerBridge-Config-Sample_v0.37.0.json` contains sample settings for all 16 slots in ControllerBridge v0.37.0, including GUI r2. It is included in the release ZIP, in this `samples/` folder.
+`ControllerBridge-Config-Sample_v0.38.1.json` contains settings for all 16 slots in ControllerBridge v0.38.1. You can find it in the `samples/` folder of the release ZIP.
 
 ## 日本語
 
